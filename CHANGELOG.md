@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Added a test-build workflow that publishes a production APK and an unsigned IPA as run artifacts for team testing.
+- Added a two-pane animals view and a two-column account menu on tablets (screens 840 dp and wider).
 
 ## [0.2.0] - 2026-11-25
 
