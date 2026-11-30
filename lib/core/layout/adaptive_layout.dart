@@ -4,6 +4,13 @@ import 'package:flutter/widgets.dart';
 // where a list and a detail pane are both readable.
 const double kTwoPaneMinWidth = 840;
 
-/// Whether list and detail panes fit side by side on this screen.
-bool useTwoPanes(BuildContext context) =>
-    MediaQuery.sizeOf(context).width >= kTwoPaneMinWidth;
+// Phones stay below 600 dp on their short side, so large phones in
+// landscape keep the single-pane layout.
+const double kTabletMinShortestSide = 600;
+
+/// Whether list and detail panes fit side by side on this tablet screen.
+bool useTwoPanes(BuildContext context) {
+  final size = MediaQuery.sizeOf(context);
+  return size.shortestSide >= kTabletMinShortestSide &&
+      size.width >= kTwoPaneMinWidth;
+}
