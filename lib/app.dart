@@ -355,6 +355,11 @@ final class _IchuAppState extends State<IchuApp> with WidgetsBindingObserver {
               cattleId: state.pathParameters['cattleId']!,
               onBack: () {
                 widget.monitoringService.clear();
+                // Pop returns to whichever page pushed this one, including the tablet two-pane view.
+                if (_router.canPop()) {
+                  _router.pop();
+                  return;
+                }
                 _router.go(
                   '/account/animals/${Uri.encodeComponent(state.pathParameters['ranchId']!)}/${Uri.encodeComponent(state.pathParameters['cattleId']!)}',
                 );
@@ -364,9 +369,9 @@ final class _IchuAppState extends State<IchuApp> with WidgetsBindingObserver {
           ),
           GoRoute(
             path: 'animals',
-            builder: (context, state) => LayoutBuilder(
-              builder: (context, constraints) {
-                if (constraints.maxWidth >= kTwoPaneMinWidth) {
+            builder: (context, state) => Builder(
+              builder: (context) {
+                if (useTwoPanes(context)) {
                   return CattleMasterDetailPage(
                     language: widget.language,
                     service: widget.cattleService,
