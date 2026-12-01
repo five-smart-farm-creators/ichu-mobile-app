@@ -1,37 +1,38 @@
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../../../../shared/infrastructure/i18n/generated/app_localizations.dart';
+import '../../../../shared/infrastructure/notifications/local_notification_platform.dart';
 import '../../domain/model/ranch_alert.dart';
 import '../../domain/repositories/alert_notifier.dart';
 import '../i18n/alert_type_labels.dart';
 
-/// Posts alert notifications through flutter_local_notifications on Android and iOS.
+/// Posts alert notifications through the shared notification platform.
 final class LocalAlertNotifier implements AlertNotifier {
-  LocalAlertNotifier({required this._plugin, required this._locale});
+  LocalAlertNotifier({required this._platform, required this._locale});
 
   static const _channelId = 'cloud_alerts';
+  // Lets the shared tap handler tell alert taps apart from other features.
+  static const _payload = 'cloud-alerts';
 
-  final FlutterLocalNotificationsPlugin _plugin;
+  final LocalNotificationPlatform _platform;
   final Locale Function() _locale;
-  final _taps = StreamController<void>.broadcast();
-  Future<void>? _initialization;
 
   @override
-  Stream<void> get taps => _taps.stream;
+  Stream<void> get taps =>
+      _platform.taps.where((payload) => payload == _payload).map<void>((_) {});
 
   @override
-  Future<void> initialize() => _initialization ??= _initializePlugin();
+  Future<void> initialize() => _platform.initialize();
 
   @override
-  Future<void> show(RanchAlert alert) async {
-    await initialize();
+  Future<void> show(RanchAlert alert) {
     final strings = lookupAppLocalizations(_locale());
-    await _plugin.show(
-      // The plugin expects a 32-bit ID; masking keeps the hash non-negative.
-      id: alert.alertId.hashCode & 0x7fffffff,
+    return _platform.show(
+      key: alert.alertId,
+      channelId: _channelId,
+      channelName: strings.alertNotificationChannelName,
       title: switch (alert.severity) {
         AlertSeverity.informative => strings.alertNotificationTitleInformative,
         AlertSeverity.warning => strings.alertNotificationTitleWarning,
@@ -41,30 +42,7 @@ final class LocalAlertNotifier implements AlertNotifier {
         alertTypeLabel(strings, alert.type),
         alert.deviceId,
       ),
-      notificationDetails: NotificationDetails(
-        android: AndroidNotificationDetails(
-          _channelId,
-          strings.alertNotificationChannelName,
-          importance: Importance.high,
-          priority: Priority.high,
-        ),
-      ),
+      payload: _payload,
     );
-  }
-
-  Future<void> _initializePlugin() async {
-    // The Darwin defaults request iOS alert and sound permission here, at first use.
-    await _plugin.initialize(
-      settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
-        iOS: DarwinInitializationSettings(requestBadgePermission: false),
-      ),
-      onDidReceiveNotificationResponse: (_) => _taps.add(null),
-    );
-    await _plugin
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
-        ?.requestNotificationsPermission();
   }
 }

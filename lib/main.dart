@@ -46,6 +46,7 @@ import 'features/operations_monitoring/infrastructure/adapters/local_alert_notif
 import 'features/operations_monitoring/infrastructure/preferences/shared_preferences_field_record_repository.dart';
 import 'features/operations_monitoring/infrastructure/preferences/shared_preferences_notified_alert_repository.dart';
 import 'shared/application/services/language_service.dart';
+import 'shared/infrastructure/notifications/local_notification_platform.dart';
 import 'shared/infrastructure/preferences/device_language_preference_repository.dart';
 
 Future<void> main() async {
@@ -159,11 +160,14 @@ Future<void> main() async {
     access: ranchAccess,
     edgeAlerts: RestEdgeAlertRepository(alerts: alertRepository),
   );
+  final notificationPlatform = LocalNotificationPlatform(
+    plugin: FlutterLocalNotificationsPlugin(),
+  );
   final alertNotifications = AlertNotificationService(
     access: ranchAccess,
     alerts: alertRepository,
     notifier: LocalAlertNotifier(
-      plugin: FlutterLocalNotificationsPlugin(),
+      platform: notificationPlatform,
       locale: () => Locale(language.current.code),
     ),
     notified: SharedPreferencesNotifiedAlertRepository(
