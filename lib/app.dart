@@ -35,6 +35,8 @@ import 'features/operations_monitoring/domain/repositories/field_cattle_director
 import 'features/operations_monitoring/presentation/pages/field_records_page.dart';
 import 'features/operations_monitoring/application/services/waterer_read_service.dart';
 import 'features/operations_monitoring/presentation/pages/waterers_page.dart';
+import 'features/planning/application/services/reminder_lead_days_service.dart';
+import 'features/planning/presentation/widgets/reminder_settings_card.dart';
 import 'shared/application/services/language_service.dart';
 import 'shared/infrastructure/i18n/generated/app_localizations.dart';
 
@@ -57,6 +59,7 @@ final class IchuApp extends StatefulWidget {
     required this.watererService,
     required this.fieldRecordService,
     required this.fieldCattleDirectory,
+    required this.reminderLeadDays,
     this.initialRoute = '/',
     this.onDispose,
   });
@@ -76,6 +79,7 @@ final class IchuApp extends StatefulWidget {
   final WatererReadService watererService;
   final FieldRecordService fieldRecordService;
   final FieldCattleDirectory fieldCattleDirectory;
+  final ReminderLeadDaysService reminderLeadDays;
   final String initialRoute;
   final VoidCallback? onDispose;
 
@@ -274,6 +278,9 @@ final class _IchuAppState extends State<IchuApp> with WidgetsBindingObserver {
           },
           onOpenFieldRecords: () => _router.push('/account/field-records'),
           onOpenAdvisories: () => _router.push('/account/advisories'),
+          reminderSettings: ReminderSettingsCard(
+            leadDays: widget.reminderLeadDays,
+          ),
         ),
         routes: [
           GoRoute(

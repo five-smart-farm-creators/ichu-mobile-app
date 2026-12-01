@@ -43,6 +43,7 @@ import 'package:ichu_mobile_app/features/operations_monitoring/presentation/page
 import 'package:ichu_mobile_app/features/operations_monitoring/presentation/pages/edge_alerts_page.dart';
 import 'package:ichu_mobile_app/features/operations_monitoring/application/services/waterer_read_service.dart';
 import 'package:ichu_mobile_app/features/operations_monitoring/presentation/pages/waterers_page.dart';
+import 'package:ichu_mobile_app/features/planning/application/services/reminder_lead_days_service.dart';
 import 'package:ichu_mobile_app/shared/application/services/language_service.dart';
 import 'package:ichu_mobile_app/shared/domain/model/app_language.dart';
 
@@ -58,6 +59,7 @@ import 'support/fake_herd_advisory_repository.dart';
 import 'support/fake_registration_repositories.dart';
 import 'support/fake_professional_profile_repository.dart';
 import 'support/memory_language_preferences.dart';
+import 'support/memory_reminder_lead_days_repository.dart';
 import 'support/memory_field_record_repository.dart';
 import 'support/waterer_test_support.dart';
 
@@ -192,6 +194,9 @@ pumpApp(
     access: ranchAccess,
     waterers: waterers,
   );
+  final reminderLeadDays = ReminderLeadDaysService(
+    MemoryReminderLeadDaysRepository(),
+  );
   final profiles = FakeProfessionalProfileRepository()..account = account;
   final profileService = ProfessionalProfileService(
     session: auth,
@@ -212,6 +217,7 @@ pumpApp(
     accounts: registrationAccounts,
   );
   addTearDown(() async {
+    reminderLeadDays.dispose();
     watererService.dispose();
     edgeAlertService.dispose();
     alertNotifications.dispose();
@@ -248,6 +254,7 @@ pumpApp(
       watererService: watererService,
       fieldRecordService: fieldRecordService,
       fieldCattleDirectory: fieldCattleDirectory,
+      reminderLeadDays: reminderLeadDays,
       initialRoute: initialRoute,
     ),
   );

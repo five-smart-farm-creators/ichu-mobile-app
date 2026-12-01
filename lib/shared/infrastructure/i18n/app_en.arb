@@ -632,5 +632,11 @@
   "watererRefresh": "Refresh",
   "watererRetry": "Try again",
   "watererEmpty": "No water troughs were returned for this ranch.",
-  "watererViewDetails": "View details"
+  "watererViewDetails": "View details",
+  "planningLeadTimeLabel": "Reminder lead time",
+  "planningLeadTimeDays": "{count, plural, =1{1 day} other{{count} days}}",
+  "@planningLeadTimeDays": { "description": "How many days before a planned activity its reminder starts.", "placeholders": { "count": { "type": "int" } } },
+  "planningReminderSettingsTitle": "Planning reminders",
+  "planningReminderSettingsLead": "While the app is open, get a notification before a planned activity that still has animals pending.",
+  "planningLeadTimeSaveFailed": "The lead time changed for this session, but could not be saved on this device."
 }
