@@ -35,6 +35,7 @@ import 'features/operations_monitoring/domain/repositories/field_cattle_director
 import 'features/operations_monitoring/presentation/pages/field_records_page.dart';
 import 'features/operations_monitoring/application/services/waterer_read_service.dart';
 import 'features/operations_monitoring/presentation/pages/waterers_page.dart';
+import 'features/planning/application/services/planning_reminder_notification_service.dart';
 import 'features/planning/application/services/reminder_lead_days_service.dart';
 import 'features/planning/presentation/widgets/reminder_settings_card.dart';
 import 'shared/application/services/language_service.dart';
@@ -60,6 +61,7 @@ final class IchuApp extends StatefulWidget {
     required this.fieldRecordService,
     required this.fieldCattleDirectory,
     required this.reminderLeadDays,
+    required this.planningReminders,
     this.initialRoute = '/',
     this.onDispose,
   });
@@ -80,6 +82,7 @@ final class IchuApp extends StatefulWidget {
   final FieldRecordService fieldRecordService;
   final FieldCattleDirectory fieldCattleDirectory;
   final ReminderLeadDaysService reminderLeadDays;
+  final PlanningReminderNotificationService planningReminders;
   final String initialRoute;
   final VoidCallback? onDispose;
 
@@ -128,6 +131,7 @@ final class _IchuAppState extends State<IchuApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     widget.watererService.setActive(state == AppLifecycleState.resumed);
     widget.alertNotifications.setActive(state == AppLifecycleState.resumed);
+    widget.planningReminders.setActive(state == AppLifecycleState.resumed);
     if (state == AppLifecycleState.resumed &&
         widget.authentication.status == SessionStatus.authenticated) {
       unawaited(widget.authentication.refresh());

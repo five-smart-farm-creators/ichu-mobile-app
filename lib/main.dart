@@ -45,8 +45,13 @@ import 'features/operations_monitoring/infrastructure/adapters/field_cattle_dire
 import 'features/operations_monitoring/infrastructure/adapters/local_alert_notifier.dart';
 import 'features/operations_monitoring/infrastructure/preferences/shared_preferences_field_record_repository.dart';
 import 'features/operations_monitoring/infrastructure/preferences/shared_preferences_notified_alert_repository.dart';
+import 'features/planning/application/services/planning_reminder_notification_service.dart';
 import 'features/planning/application/services/reminder_lead_days_service.dart';
+import 'features/planning/infrastructure/adapters/local_planning_reminder_notifier.dart';
+import 'features/planning/infrastructure/http/planning_api_client.dart';
+import 'features/planning/infrastructure/preferences/shared_preferences_notified_planning_reminder_repository.dart';
 import 'features/planning/infrastructure/preferences/shared_preferences_reminder_lead_days_repository.dart';
+import 'features/planning/infrastructure/repositories/rest_planning_reminder_repository.dart';
 import 'shared/application/services/language_service.dart';
 import 'shared/infrastructure/notifications/local_notification_platform.dart';
 import 'shared/infrastructure/preferences/device_language_preference_repository.dart';
@@ -184,6 +189,25 @@ Future<void> main() async {
     SharedPreferencesReminderLeadDaysRepository(SharedPreferencesAsync()),
   );
   await reminderLeadDays.initialize();
+  final planningApi = config.isApiConfigured
+      ? PlanningApiClient(
+          baseUri: config.apiBaseUri!,
+          client: client,
+          session: ranchAccess,
+        )
+      : null;
+  final planningReminders = PlanningReminderNotificationService(
+    access: ranchAccess,
+    reminders: RestPlanningReminderRepository(api: planningApi),
+    notifier: LocalPlanningReminderNotifier(
+      platform: notificationPlatform,
+      locale: () => Locale(language.current.code),
+    ),
+    notified: SharedPreferencesNotifiedPlanningReminderRepository(
+      SharedPreferencesAsync(),
+    ),
+    leadDays: reminderLeadDays,
+  );
   runApp(
     IchuApp(
       language: language,
@@ -202,7 +226,9 @@ Future<void> main() async {
       fieldRecordService: fieldRecordService,
       fieldCattleDirectory: fieldCattleDirectory,
       reminderLeadDays: reminderLeadDays,
+      planningReminders: planningReminders,
       onDispose: () {
+        planningReminders.dispose();
         reminderLeadDays.dispose();
         watererService.dispose();
         edgeAlertService.dispose();

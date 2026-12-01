@@ -638,5 +638,11 @@
   "@planningLeadTimeDays": { "description": "How many days before a planned activity its reminder starts.", "placeholders": { "count": { "type": "int" } } },
   "planningReminderSettingsTitle": "Planning reminders",
   "planningReminderSettingsLead": "While the app is open, get a notification before a planned activity that still has animals pending.",
-  "planningLeadTimeSaveFailed": "The lead time changed for this session, but could not be saved on this device."
+  "planningLeadTimeSaveFailed": "The lead time changed for this session, but could not be saved on this device.",
+  "planningReminderChannelName": "Planning reminders",
+  "planningReminderBody": "{kind} · {date} · {count, plural, =1{1 animal pending} other{{count} animals pending}}",
+  "@planningReminderBody": { "description": "Notification body: campaign kind, local date and time, then the pending animal count.", "placeholders": { "kind": { "type": "String" }, "date": { "type": "String" }, "count": { "type": "int" } } },
+  "planningKindSanitary": "Sanitary campaign",
+  "planningKindReproductive": "Reproductive campaign",
+  "planningKindNone": "Planned activity"
 }
