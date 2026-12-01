@@ -56,6 +56,10 @@ While the app is open and a ranch is selected, the app checks the first page of 
 
 Limitation: notifications arrive only while the app is in the foreground. Background and closed-app delivery requires Firebase Cloud Messaging and a backend change, which is future work. A tap that launches a closed app shows the normal start page.
 
+### Planning reminders
+
+While the app is open and a ranch is selected, the app checks the planned activities every 30 seconds. Each activity that still has animals pending inside the lead time chosen on the account page (1, 3, 7, or 14 days; default 3) is announced once. The notification names the activity, its campaign kind, its local date, and the pending animal count. Like alerts, these notifications arrive only while the app is in the foreground.
+
 ### Offline field-record synchronization
 
 Field records are captured locally first. In **Field records**, a manage-authorized account can explicitly synchronize the selected ranch's pending queue while connected. Capture remains available during synchronization and after network failures; new captures wait for the next explicit attempt. There is no background worker or automatic retry.
