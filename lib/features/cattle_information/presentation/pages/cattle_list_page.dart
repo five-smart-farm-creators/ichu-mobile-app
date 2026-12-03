@@ -22,6 +22,7 @@ final class CattleListPage extends StatefulWidget {
     required this.onOpenRanches,
     required this.onOpenCattle,
     this.management,
+    this.embedded = false,
   });
 
   final LanguageService language;
@@ -30,6 +31,8 @@ final class CattleListPage extends StatefulWidget {
   final VoidCallback onOpenRanches;
   final ValueChanged<String> onOpenCattle;
   final CattleManagementService? management;
+  // The master-detail view owns the header, so this list scrolls within its pane.
+  final bool embedded;
 
   @override
   State<CattleListPage> createState() => _CattleListPageState();
@@ -140,8 +143,9 @@ final class _CattleListPageState extends State<CattleListPage> {
       final draftChanged =
           _earTag.text.trim() != service.query.earTag ||
           _status != service.query.status;
-      return PublicShell(
+      final shell = PublicShell(
         language: widget.language,
+        embedded: widget.embedded,
         showBackButton: true,
         onBack: widget.onBack,
         backLabel: strings.cattleBackAccount,
@@ -314,6 +318,7 @@ final class _CattleListPageState extends State<CattleListPage> {
           ],
         ),
       );
+      return widget.embedded ? SingleChildScrollView(child: shell) : shell;
     },
   );
 }
