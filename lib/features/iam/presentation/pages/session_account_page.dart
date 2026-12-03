@@ -25,6 +25,7 @@ final class SessionAccountPage extends StatelessWidget {
     this.onOpenEdgeAlerts,
     this.onOpenWaterers,
     this.onOpenFieldRecords,
+    this.reminderSettings,
   });
 
   final LanguageService language;
@@ -39,6 +40,9 @@ final class SessionAccountPage extends StatelessWidget {
   final VoidCallback? onOpenEdgeAlerts;
   final VoidCallback? onOpenWaterers;
   final VoidCallback? onOpenFieldRecords;
+
+  /// Feature-owned settings composed by the app shell, keeping this page free of other contexts.
+  final Widget? reminderSettings;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -203,6 +207,10 @@ final class SessionAccountPage extends StatelessWidget {
             else
               Text(strings.iamNoRanchSelected),
             const SizedBox(height: 12),
+            if (reminderSettings case final settings?) ...[
+              settings,
+              const SizedBox(height: 12),
+            ],
             ..._accountMenu(context, menu),
             FilledButton.icon(
               key: const Key('account-sign-out'),

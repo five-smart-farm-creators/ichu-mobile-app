@@ -26,6 +26,8 @@ import 'package:ichu_mobile_app/features/operations_monitoring/application/servi
 import 'package:ichu_mobile_app/features/operations_monitoring/application/services/monitoring_read_service.dart';
 import 'package:ichu_mobile_app/features/operations_monitoring/application/services/waterer_read_service.dart';
 import 'package:ichu_mobile_app/features/operations_monitoring/infrastructure/adapters/field_cattle_directory_adapter.dart';
+import 'package:ichu_mobile_app/features/planning/application/services/planning_reminder_notification_service.dart';
+import 'package:ichu_mobile_app/features/planning/application/services/reminder_lead_days_service.dart';
 import 'package:ichu_mobile_app/shared/application/services/language_service.dart';
 import 'package:ichu_mobile_app/shared/domain/model/app_language.dart';
 import 'package:ichu_mobile_app/shared/infrastructure/i18n/generated/app_localizations.dart';
@@ -38,11 +40,15 @@ import 'support/fake_edge_alert_repository.dart';
 import 'support/fake_herd_advisory_repository.dart';
 import 'support/fake_iam_repositories.dart';
 import 'support/fake_monitoring_repository.dart';
+import 'support/fake_planning_reminder_notifier.dart';
+import 'support/fake_planning_reminder_repository.dart';
 import 'support/fake_professional_profile_repository.dart';
 import 'support/fake_registration_repositories.dart';
 import 'support/memory_field_record_repository.dart';
 import 'support/memory_language_preferences.dart';
 import 'support/memory_notified_alert_repository.dart';
+import 'support/memory_notified_planning_reminder_repository.dart';
+import 'support/memory_reminder_lead_days_repository.dart';
 import 'support/waterer_test_support.dart';
 
 const _user = AuthUser(
@@ -200,6 +206,17 @@ _pumpApp(WidgetTester tester) async {
     notifier: FakeAlertNotifier(),
     notified: MemoryNotifiedAlertRepository(),
   );
+  final reminderLeadDays = ReminderLeadDaysService(
+    MemoryReminderLeadDaysRepository(),
+  );
+  // Polling is covered by its own tests; here it would leave a periodic timer pending.
+  final planningReminders = PlanningReminderNotificationService(
+    access: ranchAccess,
+    reminders: FakePlanningReminderRepository()..configured = false,
+    notifier: FakePlanningReminderNotifier(),
+    notified: MemoryNotifiedPlanningReminderRepository(),
+    leadDays: reminderLeadDays,
+  );
   final edgeAlertService = EdgeAlertReadService(
     access: ranchAccess,
     edgeAlerts: FakeEdgeAlertRepository(),
@@ -222,6 +239,8 @@ _pumpApp(WidgetTester tester) async {
   addTearDown(() async {
     watererService.dispose();
     edgeAlertService.dispose();
+    planningReminders.dispose();
+    reminderLeadDays.dispose();
     alertNotifications.dispose();
     alertService.dispose();
     fieldRecordService.dispose();
@@ -252,6 +271,8 @@ _pumpApp(WidgetTester tester) async {
       monitoringService: monitoringService,
       alertService: alertService,
       alertNotifications: alertNotifications,
+      reminderLeadDays: reminderLeadDays,
+      planningReminders: planningReminders,
       edgeAlertService: edgeAlertService,
       watererService: watererService,
       fieldRecordService: fieldRecordService,
