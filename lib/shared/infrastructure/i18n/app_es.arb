@@ -266,6 +266,7 @@
   "cattleNext": "Página siguiente",
   "cattleMoreHint": "Esta página está completa. Puede haber otra página disponible.",
   "cattleView": "Ver animal",
+  "cattleSelectPrompt": "Elige un animal para ver su ficha.",
   "cattleProfileTitle": "Ficha del animal",
   "cattleProfileLead": "Consulta la identificación, la etapa productiva y la información disponible del collar. Esta vista no permite editar los registros del animal.",
   "cattleProfileLoading": "Cargando la ficha del animal…",

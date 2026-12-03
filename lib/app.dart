@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/layout/adaptive_layout.dart';
 import 'core/layout/public_shell.dart';
 import 'core/layout/terms_page.dart';
 import 'core/theme/ichu_theme.dart';
@@ -10,6 +11,7 @@ import 'features/cattle_information/application/services/cattle_management_servi
 import 'features/cattle_information/application/services/cattle_read_service.dart';
 import 'features/operations_monitoring/application/services/field_record_service.dart';
 import 'features/cattle_information/presentation/pages/cattle_list_page.dart';
+import 'features/cattle_information/presentation/pages/cattle_master_detail_page.dart';
 import 'features/cattle_information/presentation/pages/cattle_profile_page.dart';
 import 'features/iam/application/services/auth_service.dart';
 import 'features/iam/application/services/registration_service.dart';
@@ -364,6 +366,11 @@ final class _IchuAppState extends State<IchuApp> with WidgetsBindingObserver {
               cattleId: state.pathParameters['cattleId']!,
               onBack: () {
                 widget.monitoringService.clear();
+                // Pop returns to whichever page pushed this one, including the tablet two-pane view.
+                if (_router.canPop()) {
+                  _router.pop();
+                  return;
+                }
                 _router.go(
                   '/account/animals/${Uri.encodeComponent(state.pathParameters['ranchId']!)}/${Uri.encodeComponent(state.pathParameters['cattleId']!)}',
                 );
@@ -373,17 +380,37 @@ final class _IchuAppState extends State<IchuApp> with WidgetsBindingObserver {
           ),
           GoRoute(
             path: 'animals',
-            builder: (context, state) => CattleListPage(
-              language: widget.language,
-              service: widget.cattleService,
-              management: widget.cattleManagementService,
-              onBack: () => _router.go('/account'),
-              onOpenRanches: () => _router.go('/account/ranches'),
-              onOpenCattle: (id) {
-                final ranch = widget.ranchSelection.selectedRanch;
-                if (ranch == null) return;
-                _router.push(
-                  '/account/animals/${Uri.encodeComponent(ranch.ranchId)}/${Uri.encodeComponent(id)}',
+            builder: (context, state) => Builder(
+              builder: (context) {
+                if (useTwoPanes(context)) {
+                  return CattleMasterDetailPage(
+                    language: widget.language,
+                    service: widget.cattleService,
+                    management: widget.cattleManagementService,
+                    onBack: () => _router.go('/account'),
+                    onOpenRanches: () => _router.go('/account/ranches'),
+                    onOpenMonitoring: (id) {
+                      final ranch = widget.ranchSelection.selectedRanch;
+                      if (ranch == null) return;
+                      _router.push(
+                        '/account/animals/${Uri.encodeComponent(ranch.ranchId)}/${Uri.encodeComponent(id)}/monitoring',
+                      );
+                    },
+                  );
+                }
+                return CattleListPage(
+                  language: widget.language,
+                  service: widget.cattleService,
+                  management: widget.cattleManagementService,
+                  onBack: () => _router.go('/account'),
+                  onOpenRanches: () => _router.go('/account/ranches'),
+                  onOpenCattle: (id) {
+                    final ranch = widget.ranchSelection.selectedRanch;
+                    if (ranch == null) return;
+                    _router.push(
+                      '/account/animals/${Uri.encodeComponent(ranch.ranchId)}/${Uri.encodeComponent(id)}',
+                    );
+                  },
                 );
               },
             ),

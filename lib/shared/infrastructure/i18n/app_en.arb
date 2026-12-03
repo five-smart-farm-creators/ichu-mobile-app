@@ -277,6 +277,8 @@
   "cattleNext": "Next page",
   "cattleMoreHint": "This page is full. Another page may be available.",
   "cattleView": "View animal",
+  "cattleSelectPrompt": "Select an animal to see its profile.",
+  "@cattleSelectPrompt": { "description": "Shown beside the animal list on tablets until an animal is chosen." },
   "cattleProfileTitle": "Animal profile",
   "cattleProfileLead": "Review identification, productive stage, and available collar information. This view does not edit animal records.",
   "cattleProfileLoading": "Loading animal profile…",
