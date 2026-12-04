@@ -7,11 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-04
+
 ### Added
 - Added a test-build workflow that publishes a production APK and an unsigned IPA as run artifacts for team testing.
 - Added planning reminders: while the app is open, each planned activity that still has animals pending inside the chosen lead window is announced once per ranch, in English and Spanish.
 - Added an account setting for the planning reminder lead time (1, 3, 7, or 14 days; default 3), stored on the device.
 - Added a two-pane animals view and a two-column account menu on tablets (screens 840 dp and wider).
+
+### Fixed
+- Returning from an animal's monitoring view on a tablet goes back to the two-pane animals view.
+- Phones held in landscape keep the single-pane layout instead of switching to the tablet view.
 
 ## [0.2.0] - 2026-11-25
 
