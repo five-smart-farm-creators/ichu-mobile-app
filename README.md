@@ -38,6 +38,10 @@ flutter build apk --release --dart-define-from-file=config/android.json
 
 Release builds are still signed with the debug key (see the TODO in `android/app/build.gradle.kts`); add a release signing configuration before distributing outside the team.
 
+## Test builds
+
+The `Test builds` workflow builds a release APK and an unsigned IPA on every pull request (or on demand) with the production config stored in the `ICHU_ANDROID_CONFIG` and `ICHU_IOS_CONFIG` repository secrets. Download them from the run's artifacts. The APK installs directly; the IPA must be re-signed with a tester's Apple ID, and a free Apple ID install expires after 7 days.
+
 ## Android and iOS
 
 - Firebase needs one Android app with package `com.smartfarm.ichu` and one iOS app with bundle ID `com.smartfarm.ichu` in the Firebase project. Put their app IDs in the `--dart-define-from-file` JSON as `ICHU_FIREBASE_ANDROID_APP_ID` and `ICHU_FIREBASE_IOS_APP_ID`; the iOS bundle ID goes in `ICHU_FIREBASE_IOS_BUNDLE_ID`.
@@ -51,6 +55,10 @@ The backend authorizes every request; selecting a ranch does not grant access. M
 While the app is open and a ranch is selected, the app checks the first page of pending cloud alerts every 30 seconds and announces each new alert once. The title reflects the severity, and the body names the alert type and the reporting device ID, because the alert record carries no ear tag. Tapping a notification opens the ranch alerts page. Android 13+ asks for notification permission (`POST_NOTIFICATIONS`); iOS asks for alert and sound permission the first time a ranch is selected. Alerts that are already pending when a ranch is selected are recorded silently, so an old backlog does not flood the phone.
 
 Limitation: notifications arrive only while the app is in the foreground. Background and closed-app delivery requires Firebase Cloud Messaging and a backend change, which is future work. A tap that launches a closed app shows the normal start page.
+
+### Planning reminders
+
+While the app is open and a ranch is selected, the app checks the planned activities every 30 seconds. Each activity that still has animals pending inside the lead time chosen on the account page (1, 3, 7, or 14 days; default 3) is announced once. The notification names the activity, its campaign kind, its local date, and the pending animal count. Like alerts, these notifications arrive only while the app is in the foreground.
 
 ### Offline field-record synchronization
 

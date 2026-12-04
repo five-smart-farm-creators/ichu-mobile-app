@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/layout/adaptive_layout.dart';
 import '../../../../core/layout/public_shell.dart';
 import '../../../../shared/application/services/language_service.dart';
 import '../../../../shared/infrastructure/i18n/generated/app_localizations.dart';
@@ -24,6 +25,7 @@ final class SessionAccountPage extends StatelessWidget {
     this.onOpenEdgeAlerts,
     this.onOpenWaterers,
     this.onOpenFieldRecords,
+    this.reminderSettings,
   });
 
   final LanguageService language;
@@ -38,6 +40,9 @@ final class SessionAccountPage extends StatelessWidget {
   final VoidCallback? onOpenEdgeAlerts;
   final VoidCallback? onOpenWaterers;
   final VoidCallback? onOpenFieldRecords;
+
+  /// Feature-owned settings composed by the app shell, keeping this page free of other contexts.
+  final Widget? reminderSettings;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -59,6 +64,77 @@ final class SessionAccountPage extends StatelessWidget {
         AccountRole.veterinarian => strings.iamRoleVeterinarian,
         AccountRole.fieldOperator => strings.iamRoleOperator,
       };
+      final menu = <Widget>[
+        OutlinedButton.icon(
+          key: const Key('account-ranches'),
+          onPressed: ranchSelection.canSelect ? onOpenRanches : null,
+          icon: const Icon(Icons.agriculture_outlined),
+          label: Text(
+            ranchSelection.selectedRanch == null
+                ? strings.iamOpenRanches
+                : strings.iamChangeRanch,
+          ),
+        ),
+        if (account.role != AccountRole.fieldOperator)
+          OutlinedButton.icon(
+            key: const Key('account-advisories'),
+            onPressed: onOpenAdvisories,
+            icon: const Icon(Icons.medical_services_outlined),
+            label: Text(strings.iamAdvisoryTitle),
+          ),
+        if (onOpenAnimals != null)
+          OutlinedButton.icon(
+            key: const Key('account-animals'),
+            onPressed: ranchSelection.selectedRanch != null
+                ? onOpenAnimals
+                : null,
+            icon: const Icon(Icons.pets_outlined),
+            label: Text(strings.cattleTitle),
+          ),
+        if (onOpenAlerts != null)
+          OutlinedButton.icon(
+            key: const Key('account-alerts'),
+            onPressed: ranchSelection.selectedRanch != null
+                ? onOpenAlerts
+                : null,
+            icon: const Icon(Icons.notifications_active_outlined),
+            label: Text(strings.alertTitle),
+          ),
+        if (onOpenEdgeAlerts != null)
+          OutlinedButton.icon(
+            key: const Key('account-edge-alerts'),
+            onPressed: ranchSelection.selectedRanch != null
+                ? onOpenEdgeAlerts
+                : null,
+            icon: const Icon(Icons.sensors_outlined),
+            label: Text(strings.edgeAlertTitle),
+          ),
+        if (onOpenFieldRecords != null)
+          OutlinedButton.icon(
+            key: const Key('account-field-records'),
+            onPressed: ranchSelection.selectedRanch != null
+                ? onOpenFieldRecords
+                : null,
+            icon: const Icon(Icons.assignment_outlined),
+            label: Text(strings.fieldRecordTitle),
+          ),
+        if (onOpenWaterers != null)
+          OutlinedButton.icon(
+            key: const Key('account-waterers'),
+            onPressed: ranchSelection.selectedRanch != null
+                ? onOpenWaterers
+                : null,
+            icon: const Icon(Icons.water_drop_outlined),
+            label: Text(strings.watererTitle),
+          ),
+        if (account.role == AccountRole.veterinarian)
+          OutlinedButton.icon(
+            key: const Key('account-professional-profile'),
+            onPressed: onOpenProfile,
+            icon: const Icon(Icons.badge_outlined),
+            label: Text(strings.iamProfessionalProfile),
+          ),
+      ];
       return PublicShell(
         language: language,
         child: Column(
@@ -131,90 +207,11 @@ final class SessionAccountPage extends StatelessWidget {
             else
               Text(strings.iamNoRanchSelected),
             const SizedBox(height: 12),
-            OutlinedButton.icon(
-              key: const Key('account-ranches'),
-              onPressed: ranchSelection.canSelect ? onOpenRanches : null,
-              icon: const Icon(Icons.agriculture_outlined),
-              label: Text(
-                ranchSelection.selectedRanch == null
-                    ? strings.iamOpenRanches
-                    : strings.iamChangeRanch,
-              ),
-            ),
-            const SizedBox(height: 12),
-            if (account.role != AccountRole.fieldOperator) ...[
-              OutlinedButton.icon(
-                key: const Key('account-advisories'),
-                onPressed: onOpenAdvisories,
-                icon: const Icon(Icons.medical_services_outlined),
-                label: Text(strings.iamAdvisoryTitle),
-              ),
+            if (reminderSettings case final settings?) ...[
+              settings,
               const SizedBox(height: 12),
             ],
-            if (onOpenAnimals != null) ...[
-              OutlinedButton.icon(
-                key: const Key('account-animals'),
-                onPressed: ranchSelection.selectedRanch != null
-                    ? onOpenAnimals
-                    : null,
-                icon: const Icon(Icons.pets_outlined),
-                label: Text(strings.cattleTitle),
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (onOpenAlerts != null) ...[
-              OutlinedButton.icon(
-                key: const Key('account-alerts'),
-                onPressed: ranchSelection.selectedRanch != null
-                    ? onOpenAlerts
-                    : null,
-                icon: const Icon(Icons.notifications_active_outlined),
-                label: Text(strings.alertTitle),
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (onOpenEdgeAlerts != null) ...[
-              OutlinedButton.icon(
-                key: const Key('account-edge-alerts'),
-                onPressed: ranchSelection.selectedRanch != null
-                    ? onOpenEdgeAlerts
-                    : null,
-                icon: const Icon(Icons.sensors_outlined),
-                label: Text(strings.edgeAlertTitle),
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (onOpenFieldRecords != null) ...[
-              OutlinedButton.icon(
-                key: const Key('account-field-records'),
-                onPressed: ranchSelection.selectedRanch != null
-                    ? onOpenFieldRecords
-                    : null,
-                icon: const Icon(Icons.assignment_outlined),
-                label: Text(strings.fieldRecordTitle),
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (onOpenWaterers != null) ...[
-              OutlinedButton.icon(
-                key: const Key('account-waterers'),
-                onPressed: ranchSelection.selectedRanch != null
-                    ? onOpenWaterers
-                    : null,
-                icon: const Icon(Icons.water_drop_outlined),
-                label: Text(strings.watererTitle),
-              ),
-              const SizedBox(height: 12),
-            ],
-            if (account.role == AccountRole.veterinarian) ...[
-              OutlinedButton.icon(
-                key: const Key('account-professional-profile'),
-                onPressed: onOpenProfile,
-                icon: const Icon(Icons.badge_outlined),
-                label: Text(strings.iamProfessionalProfile),
-              ),
-              const SizedBox(height: 12),
-            ],
+            ..._accountMenu(context, menu),
             FilledButton.icon(
               key: const Key('account-sign-out'),
               onPressed: () => authentication.signOut(),
@@ -233,4 +230,29 @@ final class SessionAccountPage extends StatelessWidget {
       );
     },
   );
+
+  // Two columns use the spare width on tablets; phones keep the single column.
+  List<Widget> _accountMenu(BuildContext context, List<Widget> entries) {
+    if (!useTwoPanes(context)) {
+      return [
+        for (final entry in entries) ...[entry, const SizedBox(height: 12)],
+      ];
+    }
+    return [
+      LayoutBuilder(
+        builder: (_, constraints) {
+          final itemWidth = (constraints.maxWidth - 12) / 2;
+          return Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final entry in entries)
+                SizedBox(width: itemWidth, child: entry),
+            ],
+          );
+        },
+      ),
+      const SizedBox(height: 12),
+    ];
+  }
 }

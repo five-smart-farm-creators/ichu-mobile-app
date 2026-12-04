@@ -266,6 +266,7 @@
   "cattleNext": "Página siguiente",
   "cattleMoreHint": "Esta página está completa. Puede haber otra página disponible.",
   "cattleView": "Ver animal",
+  "cattleSelectPrompt": "Elige un animal para ver su ficha.",
   "cattleProfileTitle": "Ficha del animal",
   "cattleProfileLead": "Consulta la identificación, la etapa productiva y la información disponible del collar. Esta vista no permite editar los registros del animal.",
   "cattleProfileLoading": "Cargando la ficha del animal…",
@@ -611,5 +612,15 @@
   "watererRefresh": "Actualizar",
   "watererRetry": "Intentar de nuevo",
   "watererEmpty": "No se encontraron bebederos para este rancho.",
-  "watererViewDetails": "Ver detalle"
+  "watererViewDetails": "Ver detalle",
+  "planningLeadTimeLabel": "Anticipación del recordatorio",
+  "planningLeadTimeDays": "{count, plural, =1{1 día} other{{count} días}}",
+  "planningReminderSettingsTitle": "Recordatorios de planificación",
+  "planningReminderSettingsLead": "Con la app abierta, recibe una notificación antes de una actividad planificada que aún tiene animales pendientes.",
+  "planningLeadTimeSaveFailed": "La anticipación cambió para esta sesión, pero no se pudo guardar en este dispositivo.",
+  "planningReminderChannelName": "Recordatorios de planificación",
+  "planningReminderBody": "{kind} · {date} · {count, plural, =1{1 animal pendiente} other{{count} animales pendientes}}",
+  "planningKindSanitary": "Campaña sanitaria",
+  "planningKindReproductive": "Campaña reproductiva",
+  "planningKindNone": "Actividad planificada"
 }
